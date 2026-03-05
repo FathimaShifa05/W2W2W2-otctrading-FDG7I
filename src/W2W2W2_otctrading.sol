@@ -9,7 +9,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
 /**
- * @title OTCTrading
+ * @title W2W2W2_otctrading
  * @dev Over-The-Counter trading contract for ERC20 tokens with configurable fees, whitelist, and counterparty tokens
  * 
  * @notice IMPORTANT: This contract does NOT support fee-on-transfer tokens.
@@ -17,7 +17,7 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
  * will cause accounting issues because the contract receives less tokens than expected.
  * Only standard ERC20 tokens should be used as counterparty tokens.
  */
-contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardUpgradeable, PausableUpgradeable {
+contract W2W2W2_otctrading is Initializable, AccessControlUpgradeable, ReentrancyGuardUpgradeable, PausableUpgradeable {
     using SafeERC20 for IERC20;
 
     bytes32 public constant ADMIN_ROLE = keccak256("ADMIN_ROLE");
@@ -119,10 +119,10 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
         __ReentrancyGuard_init();
         __Pausable_init();
 
-        require(_baseToken != address(0), "OTCTrading: invalid base token");
-        require(_defaultCounterpartyToken != address(0), "OTCTrading: invalid counterparty token");
-        require(_feeRecipient != address(0), "OTCTrading: invalid fee recipient");
-        require(_admin != address(0), "OTCTrading: invalid admin");
+        require(_baseToken != address(0), "W2W2W2_otctrading: invalid base token");
+        require(_defaultCounterpartyToken != address(0), "W2W2W2_otctrading: invalid counterparty token");
+        require(_feeRecipient != address(0), "W2W2W2_otctrading: invalid fee recipient");
+        require(_admin != address(0), "W2W2W2_otctrading: invalid admin");
 
         baseToken = _baseToken;
         feeRecipient = _feeRecipient;
@@ -154,7 +154,7 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
      * @param token Address of the counterparty token (address(0) for ETH)
      */
     function addCounterpartyToken(address token) external onlyRole(ADMIN_ROLE) {
-        require(!allowedCounterpartyTokens[token], "OTCTrading: token already allowed");
+        require(!allowedCounterpartyTokens[token], "W2W2W2_otctrading: token already allowed");
         allowedCounterpartyTokens[token] = true;
         emit CounterpartyTokenAdded(token);
     }
@@ -164,7 +164,7 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
      * @param token Address of the counterparty token
      */
     function removeCounterpartyToken(address token) external onlyRole(ADMIN_ROLE) {
-        require(allowedCounterpartyTokens[token], "OTCTrading: token not allowed");
+        require(allowedCounterpartyTokens[token], "W2W2W2_otctrading: token not allowed");
         allowedCounterpartyTokens[token] = false;
         emit CounterpartyTokenRemoved(token);
     }
@@ -175,8 +175,8 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
      * @param _takerFeeBps New taker fee in basis points
      */
     function updateFees(uint256 _makerFeeBps, uint256 _takerFeeBps) external onlyRole(ADMIN_ROLE) {
-        require(_makerFeeBps <= 1000, "OTCTrading: maker fee too high"); // Max 10%
-        require(_takerFeeBps <= 1000, "OTCTrading: taker fee too high"); // Max 10%
+        require(_makerFeeBps <= 1000, "W2W2W2_otctrading: maker fee too high"); // Max 10%
+        require(_takerFeeBps <= 1000, "W2W2W2_otctrading: taker fee too high"); // Max 10%
         makerFeeBps = _makerFeeBps;
         takerFeeBps = _takerFeeBps;
         emit FeesUpdated(_makerFeeBps, _takerFeeBps);
@@ -187,8 +187,8 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
      * @param _minOrderSize New minimum order size
      */
     function updateMinOrderSize(uint256 _minOrderSize) external onlyRole(ADMIN_ROLE) {
-        require(_minOrderSize > 0, "OTCTrading: invalid min order size");
-        require(maxOrderSize == 0 || _minOrderSize <= maxOrderSize, "OTCTrading: min exceeds max");
+        require(_minOrderSize > 0, "W2W2W2_otctrading: invalid min order size");
+        require(maxOrderSize == 0 || _minOrderSize <= maxOrderSize, "W2W2W2_otctrading: min exceeds max");
         minOrderSize = _minOrderSize;
         emit MinOrderSizeUpdated(_minOrderSize);
     }
@@ -198,7 +198,7 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
      * @param _maxOrderSize New maximum order size
      */
     function updateMaxOrderSize(uint256 _maxOrderSize) external onlyRole(ADMIN_ROLE) {
-        require(_maxOrderSize == 0 || _maxOrderSize >= minOrderSize, "OTCTrading: max below min");
+        require(_maxOrderSize == 0 || _maxOrderSize >= minOrderSize, "W2W2W2_otctrading: max below min");
         maxOrderSize = _maxOrderSize;
         emit MaxOrderSizeUpdated(_maxOrderSize);
     }
@@ -226,8 +226,8 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
      * @param account Address to add
      */
     function addToWhitelist(address account) external onlyRole(ADMIN_ROLE) {
-        require(account != address(0), "OTCTrading: invalid account");
-        require(!whitelist[account], "OTCTrading: already whitelisted");
+        require(account != address(0), "W2W2W2_otctrading: invalid account");
+        require(!whitelist[account], "W2W2W2_otctrading: already whitelisted");
         whitelist[account] = true;
         emit WhitelistAdded(account);
     }
@@ -237,7 +237,7 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
      * @param account Address to remove
      */
     function removeFromWhitelist(address account) external onlyRole(ADMIN_ROLE) {
-        require(whitelist[account], "OTCTrading: not whitelisted");
+        require(whitelist[account], "W2W2W2_otctrading: not whitelisted");
         whitelist[account] = false;
         emit WhitelistRemoved(account);
     }
@@ -248,7 +248,7 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
      */
     function batchAddToWhitelist(address[] calldata accounts) external onlyRole(ADMIN_ROLE) {
         for (uint256 i = 0; i < accounts.length; i++) {
-            require(accounts[i] != address(0), "OTCTrading: invalid account");
+            require(accounts[i] != address(0), "W2W2W2_otctrading: invalid account");
             if (!whitelist[accounts[i]]) {
                 whitelist[accounts[i]] = true;
                 emit WhitelistAdded(accounts[i]);
@@ -274,7 +274,7 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
      * @param _feeRecipient New fee recipient address
      */
     function updateFeeRecipient(address _feeRecipient) external onlyRole(ADMIN_ROLE) {
-        require(_feeRecipient != address(0), "OTCTrading: invalid fee recipient");
+        require(_feeRecipient != address(0), "W2W2W2_otctrading: invalid fee recipient");
         feeRecipient = _feeRecipient;
         emit FeeRecipientUpdated(_feeRecipient);
     }
@@ -325,31 +325,31 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
     ) external payable nonReentrant whenNotPaused returns (uint256 orderId) {
         // Check whitelist requirement
         if (requireWhitelist) {
-            require(whitelist[msg.sender], "OTCTrading: not whitelisted");
+            require(whitelist[msg.sender], "W2W2W2_otctrading: not whitelisted");
         }
 
         // Validate inputs
-        require(allowedCounterpartyTokens[counterpartyToken], "OTCTrading: counterparty token not allowed");
-        require(baseTokenAmount >= minOrderSize, "OTCTrading: order size below minimum");
-        require(maxOrderSize == 0 || baseTokenAmount <= maxOrderSize, "OTCTrading: order size above maximum");
-        require(counterpartyTokenAmount > 0, "OTCTrading: invalid counterparty amount");
+        require(allowedCounterpartyTokens[counterpartyToken], "W2W2W2_otctrading: counterparty token not allowed");
+        require(baseTokenAmount >= minOrderSize, "W2W2W2_otctrading: order size below minimum");
+        require(maxOrderSize == 0 || baseTokenAmount <= maxOrderSize, "W2W2W2_otctrading: order size above maximum");
+        require(counterpartyTokenAmount > 0, "W2W2W2_otctrading: invalid counterparty amount");
         
         // Price validation: prevent zero-price or extremely skewed prices
         // Price must be reasonable (not zero and not more than 10^18 ratio)
-        require(counterpartyTokenAmount * 1e18 / baseTokenAmount >= 1, "OTCTrading: price too low");
-        require(counterpartyTokenAmount * 1e18 / baseTokenAmount <= 1e36, "OTCTrading: price too high");
+        require(counterpartyTokenAmount * 1e18 / baseTokenAmount >= 1, "W2W2W2_otctrading: price too low");
+        require(counterpartyTokenAmount * 1e18 / baseTokenAmount <= 1e36, "W2W2W2_otctrading: price too high");
 
         // Handle token transfers based on order type
         if (orderType == OrderType.SELL) {
             // SELL order: maker deposits base tokens
             IERC20(baseToken).safeTransferFrom(msg.sender, address(this), baseTokenAmount);
-            require(msg.value == 0, "OTCTrading: ETH not needed for SELL order");
+            require(msg.value == 0, "W2W2W2_otctrading: ETH not needed for SELL order");
         } else {
             // BUY order: maker deposits counterparty tokens
             if (_isETH(counterpartyToken)) {
-                require(msg.value == counterpartyTokenAmount, "OTCTrading: incorrect ETH amount");
+                require(msg.value == counterpartyTokenAmount, "W2W2W2_otctrading: incorrect ETH amount");
             } else {
-                require(msg.value == 0, "OTCTrading: ETH not needed for ERC20 token");
+                require(msg.value == 0, "W2W2W2_otctrading: ETH not needed for ERC20 token");
                 IERC20(counterpartyToken).safeTransferFrom(msg.sender, address(this), counterpartyTokenAmount);
             }
         }
@@ -388,15 +388,15 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
     function fillOrder(uint256 orderId, uint256 baseTokenAmount) external payable nonReentrant whenNotPaused {
         // Check whitelist requirement
         if (requireWhitelist) {
-            require(whitelist[msg.sender], "OTCTrading: not whitelisted");
+            require(whitelist[msg.sender], "W2W2W2_otctrading: not whitelisted");
         }
 
         Order storage order = orders[orderId];
-        require(order.isActive, "OTCTrading: order not active");
-        require(order.expiresAt == 0 || block.timestamp < order.expiresAt, "OTCTrading: order expired");
-        require(order.maker != msg.sender, "OTCTrading: cannot fill own order");
-        require(baseTokenAmount > 0, "OTCTrading: invalid fill amount");
-        require(order.filledAmount + baseTokenAmount <= order.baseTokenAmount, "OTCTrading: exceeds order size");
+        require(order.isActive, "W2W2W2_otctrading: order not active");
+        require(order.expiresAt == 0 || block.timestamp < order.expiresAt, "W2W2W2_otctrading: order expired");
+        require(order.maker != msg.sender, "W2W2W2_otctrading: cannot fill own order");
+        require(baseTokenAmount > 0, "W2W2W2_otctrading: invalid fill amount");
+        require(order.filledAmount + baseTokenAmount <= order.baseTokenAmount, "W2W2W2_otctrading: exceeds order size");
 
         // Calculate counterparty token amount based on order price
         // Note: Division rounds down, which may cause minimal precision loss for very small amounts
@@ -414,30 +414,30 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
 
             if (_isETH(order.counterpartyToken)) {
                 // ETH counterparty: taker sends ETH
-                require(msg.value >= counterpartyTokenAmount + takerFee, "OTCTrading: insufficient ETH sent");
+                require(msg.value >= counterpartyTokenAmount + takerFee, "W2W2W2_otctrading: insufficient ETH sent");
                 
                 // Refund excess ETH if any
                 if (msg.value > counterpartyTokenAmount + takerFee) {
                     (bool refundSuccess, ) = payable(msg.sender).call{value: msg.value - counterpartyTokenAmount - takerFee}("");
-                    require(refundSuccess, "OTCTrading: ETH refund failed");
+                    require(refundSuccess, "W2W2W2_otctrading: ETH refund failed");
                 }
 
                 // Transfer ETH to maker (minus maker fee)
                 (bool makerSuccess, ) = payable(order.maker).call{value: counterpartyTokenAmount - makerFee}("");
-                require(makerSuccess, "OTCTrading: ETH transfer to maker failed");
+                require(makerSuccess, "W2W2W2_otctrading: ETH transfer to maker failed");
 
                 // Transfer fees to fee recipient
                 if (makerFee > 0) {
                     (bool makerFeeSuccess, ) = payable(feeRecipient).call{value: makerFee}("");
-                    require(makerFeeSuccess, "OTCTrading: ETH fee transfer failed");
+                    require(makerFeeSuccess, "W2W2W2_otctrading: ETH fee transfer failed");
                 }
                 if (takerFee > 0) {
                     (bool takerFeeSuccess, ) = payable(feeRecipient).call{value: takerFee}("");
-                    require(takerFeeSuccess, "OTCTrading: ETH fee transfer failed");
+                    require(takerFeeSuccess, "W2W2W2_otctrading: ETH fee transfer failed");
                 }
             } else {
                 // ERC20 counterparty
-                require(msg.value == 0, "OTCTrading: ETH not needed for ERC20 token");
+                require(msg.value == 0, "W2W2W2_otctrading: ETH not needed for ERC20 token");
                 
                 // Transfer counterparty tokens from taker (including taker fee)
                 IERC20(order.counterpartyToken).safeTransferFrom(
@@ -472,7 +472,7 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
             uint256 takerFee = (counterpartyTokenAmount * takerFeeBps) / 10000;
 
             // Transfer base tokens from taker
-            require(msg.value == 0, "OTCTrading: ETH not needed");
+            require(msg.value == 0, "W2W2W2_otctrading: ETH not needed");
             IERC20(baseToken).safeTransferFrom(msg.sender, address(this), baseTokenAmount);
 
             // Transfer base tokens to maker
@@ -481,16 +481,16 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
             if (_isETH(order.counterpartyToken)) {
                 // ETH counterparty: transfer ETH to taker (minus taker fee)
                 (bool takerSuccess, ) = payable(msg.sender).call{value: counterpartyTokenAmount - takerFee}("");
-                require(takerSuccess, "OTCTrading: ETH transfer to taker failed");
+                require(takerSuccess, "W2W2W2_otctrading: ETH transfer to taker failed");
 
                 // Transfer fees to fee recipient (from ETH held by contract)
                 if (makerFee > 0) {
                     (bool makerFeeSuccess, ) = payable(feeRecipient).call{value: makerFee}("");
-                    require(makerFeeSuccess, "OTCTrading: ETH fee transfer failed");
+                    require(makerFeeSuccess, "W2W2W2_otctrading: ETH fee transfer failed");
                 }
                 if (takerFee > 0) {
                     (bool takerFeeSuccess, ) = payable(feeRecipient).call{value: takerFee}("");
-                    require(takerFeeSuccess, "OTCTrading: ETH fee transfer failed");
+                    require(takerFeeSuccess, "W2W2W2_otctrading: ETH fee transfer failed");
                 }
             } else {
                 // ERC20 counterparty: transfer to taker (minus taker fee)
@@ -521,11 +521,11 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
      */
     function cancelOrder(uint256 orderId) external nonReentrant {
         Order storage order = orders[orderId];
-        require(order.maker == msg.sender, "OTCTrading: not order maker");
-        require(order.isActive, "OTCTrading: order not active");
+        require(order.maker == msg.sender, "W2W2W2_otctrading: not order maker");
+        require(order.isActive, "W2W2W2_otctrading: order not active");
 
         uint256 remainingBaseAmount = order.baseTokenAmount - order.filledAmount;
-        require(remainingBaseAmount > 0, "OTCTrading: no remaining amount");
+        require(remainingBaseAmount > 0, "W2W2W2_otctrading: no remaining amount");
 
         if (order.orderType == OrderType.SELL) {
             // SELL order: return remaining base tokens to maker
@@ -535,7 +535,7 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
             uint256 remainingCounterpartyAmount = (remainingBaseAmount * order.counterpartyTokenAmount) / order.baseTokenAmount;
             if (_isETH(order.counterpartyToken)) {
                 (bool success, ) = payable(order.maker).call{value: remainingCounterpartyAmount}("");
-                require(success, "OTCTrading: ETH refund failed");
+                require(success, "W2W2W2_otctrading: ETH refund failed");
             } else {
                 IERC20(order.counterpartyToken).safeTransfer(order.maker, remainingCounterpartyAmount);
             }
@@ -604,7 +604,7 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
      * @return total Total number of active orders
      */
     function getActiveOrders(uint256 offset, uint256 limit) external view returns (uint256[] memory orderIds, uint256 total) {
-        require(limit > 0 && limit <= 100, "OTCTrading: invalid limit");
+        require(limit > 0 && limit <= 100, "W2W2W2_otctrading: invalid limit");
         
         // Count total active orders
         uint256 count = 0;
@@ -642,7 +642,7 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
      * @return orderIds Array of order IDs
      */
     function getOrdersByToken(address counterpartyToken, uint256 offset, uint256 limit) external view returns (uint256[] memory orderIds) {
-        require(limit > 0 && limit <= 100, "OTCTrading: invalid limit");
+        require(limit > 0 && limit <= 100, "W2W2W2_otctrading: invalid limit");
         
         uint256[] memory tempOrders = new uint256[](limit);
         uint256 count = 0;
@@ -683,7 +683,7 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
                         uint256 remainingCounterpartyAmount = (remainingBaseAmount * order.counterpartyTokenAmount) / order.baseTokenAmount;
                         if (_isETH(order.counterpartyToken)) {
                             (bool success, ) = payable(order.maker).call{value: remainingCounterpartyAmount}("");
-                            require(success, "OTCTrading: ETH refund failed");
+                            require(success, "W2W2W2_otctrading: ETH refund failed");
                         } else {
                             IERC20(order.counterpartyToken).safeTransfer(order.maker, remainingCounterpartyAmount);
                         }
@@ -713,7 +713,7 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
                         uint256 remainingCounterpartyAmount = (remainingBaseAmount * order.counterpartyTokenAmount) / order.baseTokenAmount;
                         if (_isETH(order.counterpartyToken)) {
                             (bool success, ) = payable(order.maker).call{value: remainingCounterpartyAmount}("");
-                            require(success, "OTCTrading: ETH refund failed");
+                            require(success, "W2W2W2_otctrading: ETH refund failed");
                         } else {
                             IERC20(order.counterpartyToken).safeTransfer(order.maker, remainingCounterpartyAmount);
                         }
@@ -734,19 +734,19 @@ contract OTCTrading is Initializable, AccessControlUpgradeable, ReentrancyGuardU
      * @param amount Amount to withdraw (0 = all balance)
      */
     function emergencyWithdraw(address token, address to, uint256 amount) external onlyRole(ADMIN_ROLE) nonReentrant {
-        require(to != address(0), "OTCTrading: invalid recipient");
+        require(to != address(0), "W2W2W2_otctrading: invalid recipient");
         
         if (_isETH(token)) {
             uint256 balance = address(this).balance;
             uint256 withdrawAmount = amount == 0 ? balance : amount;
-            require(withdrawAmount <= balance, "OTCTrading: insufficient balance");
+            require(withdrawAmount <= balance, "W2W2W2_otctrading: insufficient balance");
             (bool success, ) = payable(to).call{value: withdrawAmount}("");
-            require(success, "OTCTrading: ETH transfer failed");
+            require(success, "W2W2W2_otctrading: ETH transfer failed");
             emit EmergencyWithdrawal(token, to, withdrawAmount);
         } else {
             uint256 balance = IERC20(token).balanceOf(address(this));
             uint256 withdrawAmount = amount == 0 ? balance : amount;
-            require(withdrawAmount <= balance, "OTCTrading: insufficient balance");
+            require(withdrawAmount <= balance, "W2W2W2_otctrading: insufficient balance");
             IERC20(token).safeTransfer(to, withdrawAmount);
             emit EmergencyWithdrawal(token, to, withdrawAmount);
         }
